@@ -1,0 +1,30 @@
+# The autobook library (9.9.0): the website and the server the game talks to, in one Cloudflare Worker.
+# The Worker's name in the Cloudflare dashboard must match "name" below.
+name = "ll-library"
+main = "library_worker.js"
+compatibility_date = "2025-09-01"
+# keeps the secrets and settings you add in the dashboard when a new version is uploaded
+keep_vars = true
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = false
+
+[[durable_objects.bindings]]
+name = "LIBRARY"
+class_name = "Library"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Library"]
+
+# every night: missed payments, refunds, books whose week is over, and the monthly payouts
+[triggers]
+crons = ["17 9 * * *"]
+
+# Settings that aren't secret. Secrets go in the dashboard (Settings, Variables and Secrets), never in this file:
+#   ADMIN_KEY, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, PLAY_SERVICE_ACCOUNT, MAIL_KEY
+[vars]
+PLATFORM_COUNTRY = "US"
+PLAY_PACKAGE = "com.ledgerlattice.game"

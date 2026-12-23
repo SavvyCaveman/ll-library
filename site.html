@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--HEAD-->
+<meta name="theme-color" content="#1D4038">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231D4038'/%3E%3Cpath d='M4 12 20 28M12 4l16 16M4 20 20 4M12 28l16-16' stroke='%23D9B860' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" nonce="__NONCE__" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style nonce="__NONCE__">
+/* An account book. Pale green ledger paper, ruled; a red double rule for the money column; bottle-green cloth; brass. */
+:root {
+  --paper: #EAF0E4; --sheet: #F5F8F0; --rule: #BFD0BF; --ink: #15231F; --soft: #4A5E57;
+  --cloth: #1D4038; --red: #A02C41; --brass: #8A6414; --gold: #D9B860;
+  --serif: Alegreya, "Iowan Old Style", Georgia, serif; --sans: "Alegreya Sans", "Gill Sans", Optima, Candara, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #10201C; --sheet: #162A25; --rule: #2F4A42; --ink: #E4EBDD; --soft: #A5B8AC; --cloth: #0A1714; --red: #EE8A9B; --brass: #DDBB66; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.125rem/1.5 var(--sans); }
+h1, h2, h3 { font-family: var(--serif); line-height: 1.15; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.9rem, 6.5vw, 2.9rem); margin-bottom: .45rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.2rem; }
+p { margin: 0 0 .8em; max-width: 64ch; }
+a { color: var(--brass); }
+:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, .btn { display: inline-block; min-height: 48px; padding: .55em 1.1em; border: 1.5px solid var(--brass); border-radius: 3px; background: transparent; color: var(--ink); font-weight: 500; text-decoration: none; cursor: pointer; text-align: center; }
+button.main, .btn.main { background: var(--cloth); border-color: var(--cloth); color: #F5F8F0; }
+@media (prefers-color-scheme: dark) { button.main, .btn.main { background: var(--gold); border-color: var(--gold); color: #15231F; } }
+button.quiet { border-color: transparent; color: var(--brass); padding: .4em .5em; text-decoration: underline; text-underline-offset: 3px; }
+button[disabled] { opacity: .55; cursor: default; }
+input, select, textarea { width: 100%; min-height: 48px; padding: .5em .7em; border: 1.5px solid var(--soft); border-radius: 3px; background: var(--sheet); }
+input[type=checkbox] { width: 24px; min-height: 24px; height: 24px; flex: none; accent-color: var(--cloth); }
+label { display: block; font-weight: 500; }
+label.tick { display: flex; gap: .7em; align-items: flex-start; font-weight: 400; }
+header.top { background: var(--cloth); color: #F5F8F0; border-bottom: 3px solid var(--gold); }
+header.top .in { max-width: 66rem; margin: auto; padding: .7rem 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.2rem; }
+header.top a { color: inherit; text-decoration: none; padding: .45rem 0; min-height: 44px; display: inline-flex; align-items: center; }
+header.top a.name { font: 700 1.3rem var(--serif); margin-right: auto; }
+header.top nav { display: flex; gap: 1.2rem; }
+header.top nav a[aria-current] { box-shadow: inset 0 -3px var(--gold); }
+main { max-width: 66rem; margin: auto; padding: 1.5rem 1rem 4rem; }
+.lead { font-size: 1.25rem; color: var(--soft); max-width: 46ch; }
+.rehearse { background: var(--gold); color: #15231F; padding: .5rem 1rem; text-align: center; }
+/* the catalogue is a page of the ledger: an entry to a line, and what it comes to in the column on the right */
+.find { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: 1.4rem 0 1rem; }
+.find input, .find select:last-child { grid-column: 1 / -1; }
+.ledger { background: var(--sheet); border: 1px solid var(--rule); border-top: 3px solid var(--ink); }
+.entry { display: grid; grid-template-columns: 58px 1fr 5.2rem; color: inherit; text-decoration: none; border-bottom: 1px solid var(--rule); min-height: 96px; }
+.entry > * { padding: .6rem 0; }
+.entry .cov { padding: .5rem 0 .5rem .5rem; }
+.entry .what { padding: .6rem .7rem; min-width: 0; }
+.entry .what b { font: 700 1.2rem/1.15 var(--serif); display: block; overflow-wrap: anywhere; }
+.entry small, .meta { color: var(--soft); font-size: 1rem; line-height: 1.35; display: block; }
+.entry .cash { border-left: 3px double var(--red); text-align: right; padding-right: .7rem; font: 700 1.2rem var(--serif); font-variant-numeric: tabular-nums lining-nums; display: flex; flex-direction: column; justify-content: center; }
+.entry .what .say { display: none; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; max-width: 80ch; margin-top: .2rem; color: var(--ink); }
+a.entry:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.cover { display: block; width: 100%; height: auto; border-radius: 2px 4px 4px 2px; }
+.book { display: grid; gap: 1.4rem; }
+.book .face { max-width: 210px; }
+.act { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin: 1rem 0; }
+.price { font: 700 2rem var(--serif); font-variant-numeric: lining-nums; }
+@media (min-width: 46rem) { .book { grid-template-columns: 240px 1fr; } .book .face { max-width: none; } .find { grid-template-columns: 2fr 1fr 1fr 1fr; } .find input, .find select:last-child { grid-column: auto; } .entry .what .say { display: -webkit-box; } }
+section { margin-top: 2.2rem; }
+section > h2 { padding-bottom: .3rem; border-bottom: 1px solid var(--rule); margin-bottom: .9rem; }
+details { border-bottom: 1px solid var(--rule); }
+summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 500; }
+summary::before { content: "+"; width: 1.4em; color: var(--brass); font-weight: 700; }
+details[open] > summary::before { content: "–"; }
+.pre { white-space: pre-line; overflow-wrap: anywhere; }
+.page { font: 400 calc(1.22rem * var(--big, 1))/1.62 var(--serif); max-width: 62ch; margin: auto; hyphens: auto; overflow-wrap: break-word; }
+.page p { margin: 0 0 .95em; max-width: none; }
+.page .part { color: var(--brass); font-size: 1.15em; margin-bottom: 1.4em; }
+.page h2 { font-size: 1.7em; margin-bottom: 1em; }
+.page .rest { text-align: center; }
+.page .sys { font-family: var(--sans); background: var(--sheet); border-left: 3px solid var(--brass); padding: .5em .8em; }
+.turn { display: flex; justify-content: space-between; gap: .7rem; max-width: 62ch; margin: 2rem auto 0; }
+/* the library card */
+.card { background: var(--sheet); border: 1px solid var(--soft); border-radius: 8px; padding: 1.1rem; max-width: 30rem; }
+.card div:first-child { border-bottom: 3px double var(--red); padding-bottom: .3rem; margin-bottom: .7rem; }
+.card .no { font: 700 clamp(.95rem, 4.35vw, 1.5rem)/1.5 var(--serif); font-variant-numeric: lining-nums; overflow-wrap: anywhere; user-select: all; }
+.sums caption { display: table-caption; text-align: left; padding-bottom: .4rem; }
+.sums { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--sheet); font-variant-numeric: tabular-nums lining-nums; }
+.sums td, .sums th { padding: .55rem .7rem; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; font-weight: 400; }
+.sums td { text-align: right; border-left: 3px double var(--red); white-space: nowrap; font-weight: 700; }
+.sums tr.total th, .sums tr.total td { border-top: 1px solid var(--ink); border-bottom: 3px double var(--ink); font-weight: 700; }
+.box { background: var(--sheet); border: 1px solid var(--rule); padding: 1rem; margin-bottom: .9rem; }
+.stack > * + * { margin-top: .8rem; }
+.wide { overflow-x: auto; }
+.bad { color: var(--red); font-weight: 500; }
+.good::before { content: "✓ "; color: var(--brass); }
+.miss::before { content: "○ "; }
+dialog { border: 1px solid var(--soft); border-radius: 4px; background: var(--paper); color: var(--ink); padding: 1.2rem; width: min(34rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; }
+dialog::backdrop { background: rgba(8, 18, 15, .6); }
+footer { max-width: 66rem; margin: auto; padding: 1.2rem 1rem 2.5rem; border-top: 1px solid var(--rule); color: var(--soft); display: flex; flex-wrap: wrap; gap: .2rem 1.4rem; }
+footer a { min-height: 44px; display: inline-flex; align-items: center; }
+#say { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; margin: auto; max-width: 32rem; background: var(--ink); color: var(--paper); padding: .8rem 1rem; border-radius: 3px; }
+#say:empty { display: none; }
+</style>
+</head>
+<body>
+<div id="app"><main><p>Opening the library…</p></main></div>
+<div id="say" role="status" aria-live="polite"></div>
+<noscript><p>The library needs JavaScript to open.</p></noscript>
+<script nonce="__NONCE__">
+"use strict";
+// ----- making the page: every word is set as text, never as code, whoever wrote it -----
+const h = (tag, at, ...kids) => {
+  const [name, ...cls] = tag.split(".");
+  const e = document.createElement(name);
+  if (cls.length) e.className = cls.join(" ");
+  if (at && (typeof at !== "object" || at instanceof Node || Array.isArray(at))) { kids.unshift(at); at = null; }
+  for (const [k, v] of Object.entries(at || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k in e && typeof v !== "string") e[k] = v;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(9)) if (c !== null && c !== undefined && c !== false) e.append(c);
+  return e;
+};
+const $ = (id) => document.getElementById(id);
+const money = (c) => (c < 0 ? "−" : "") + "$" + Math.floor(Math.abs(c) / 100).toLocaleString("en-US") + "." + String(Math.abs(c) % 100).padStart(2, "0");
+const day = (t) => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+const many = (n, w) => n.toLocaleString() + " " + w + (n === 1 ? "" : "s");
+const keep = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private window */ } } };
+const once = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) { /* private window */ } } };
+let sayT = 0;
+const say = (t) => { $("say").textContent = t; clearTimeout(sayT); sayT = setTimeout(() => { $("say").textContent = ""; }, 6000); };
+
+async function api(path, body) {
+  let r, o;
+  try { r = await fetch("/api" + path, body === undefined ? { headers: { accept: "application/json" } } : { method: "POST", headers: { "content-type": "application/json", "x-ll": "site" }, body: JSON.stringify(body) }); }
+  catch (e) { throw Object.assign(new Error("The library can't be reached. Check your connection and try again."), { http: 0 }); }
+  try { o = await r.json(); } catch (e) { o = {}; }
+  if (!r.ok) throw Object.assign(new Error(o.error || "That didn't work. Try again in a minute."), { http: r.status, code: o.code || "" });
+  if (o.me !== undefined) S.me = o.me;
+  return o;
+}
+// a button that shows that it's working, and says what went wrong if it does
+const doing = (f) => async (ev) => {
+  const b = ev.currentTarget;
+  if (b.disabled) return;
+  b.disabled = true;
+  try { await f(ev); } catch (e) { say(e.message); if (e.code === "signin") cardBox(); } finally { b.disabled = false; }
+};
+const go = (path) => { history.pushState(null, "", path); show(); };
+const link = (path, ...kids) => h("a", { href: path, onclick: (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); go(path); } }, ...kids);
+const blink = (path, cls, t) => { const a = link(path, t); a.className = "btn " + cls; return a; };
+
+const S = { info: null, me: null, books: null };
+
+// ----- a book's cover: a lattice woven from its own numbers, so no two are alike and the same book always matches -----
+const CLOTHS = [["#1D4038", "#D9B860", "#8FB6A4"], ["#5A1F2E", "#E3C583", "#C98A94"], ["#23395B", "#E0C27A", "#8FAFD6"], ["#4A3A1B", "#E8D29A", "#BFA262"], ["#3B2A4F", "#DDBE7C", "#AE98CB"], ["#17464F", "#E6C98A", "#7FBAC2"], ["#5B3316", "#EBCB92", "#CF9A6B"], ["#2B2F33", "#D6C08B", "#9AA3A9"]];
+function num(s) { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; }
+function cover(b, words) {
+  const NS = "http://www.w3.org/2000/svg", W = 200, H = 290;
+  const s = (n, at, t) => { const e = document.createElementNS(NS, n); for (const k in at) e.setAttribute(k, at[k]); if (t) e.textContent = t; return e; };
+  const cl = CLOTHS[num(b.genre || "") % CLOTHS.length];
+  let r = num(b.id + b.title);
+  const next = () => (r = Math.imul(r ^ (r >>> 15), 2246822519) + 3266489917 >>> 0) / 4294967296;
+  const svg = s("svg", { viewBox: "0 0 " + W + " " + H, class: "cover", role: "img", "aria-label": "Cover of " + b.title });
+  svg.append(s("rect", { width: W, height: H, fill: cl[0] }), s("rect", { width: 9, height: H, fill: "#000", opacity: .28 }));
+  const n = 4 + Math.min(5, Math.floor((b.chapters || 1) / 14)), top = 18, side = 24, w = W - side - 15, ht = words ? 150 : H - 36, dx = w / n, rows = Math.max(3, Math.round(ht / dx)), dy = ht / rows;
+  for (let y = 0; y < rows; y++) for (let x = 0; x < n; x++) {
+    const X = side + x * dx, Y = top + y * dy, over = next() < .5, a = [X, Y, X + dx, Y + dy], c = [X + dx, Y, X, Y + dy];
+    const strand = (p, col, wd, cut) => svg.append(s("path", { d: cut ? "M" + p[0] + " " + p[1] + "L" + (p[0] + (p[2] - p[0]) * .36) + " " + (p[1] + dy * .36) + "M" + (p[0] + (p[2] - p[0]) * .64) + " " + (p[1] + dy * .64) + "L" + p[2] + " " + p[3] : "M" + p[0] + " " + p[1] + "L" + p[2] + " " + p[3], stroke: col, "stroke-width": wd, fill: "none" }));
+    strand(a, cl[1], 2.6, !over); strand(c, cl[2], 2.6, over);
+    if (next() < .13) svg.append(s("circle", { cx: X + dx / 2, cy: Y + dy / 2, r: 4.6, fill: cl[1] }));
+  }
+  if (words) {
+    const lines = []; let l = "";
+    for (const wd of String(b.title).split(/\s+/)) { if ((l + " " + wd).trim().length > 16 && l) { lines.push(l); l = wd; } else l = (l + " " + wd).trim(); }
+    lines.push(l);
+    const f = lines.length > 3 ? 17 : 22;
+    lines.slice(0, 5).forEach((t, i) => svg.append(s("text", { x: side, y: 196 + i * f * 1.1, fill: "#F5F8F0", "font-family": "Alegreya, Georgia, serif", "font-weight": 700, "font-size": f }, t)));
+    svg.append(s("text", { x: side, y: H - 14, fill: cl[1], "font-family": "Alegreya Sans, sans-serif", "font-size": 13 }, String(b.pen).slice(0, 26)));
+  }
+  return svg;
+}
+
+// ----- the frame round every page -----
+function frame(here, ...kids) {
+  const nav = (p, t) => { const a = link(p, t); if (here === p) a.setAttribute("aria-current", "page"); return a; };
+  $("app").replaceChildren(
+    ...(S.info && S.info.test ? [h("div.rehearse", "Rehearsal: no real money moves here yet.")] : []),
+    h("header.top", h("div.in", (() => { const a = link("/", "The Autobook Library"); a.className = "name"; return a; })(), h("nav", nav("/me", S.me ? "My books" : "Sign in"), nav("/author", "Authors")))),
+    h("main", { id: "main", tabIndex: -1 }, ...kids),
+    h("footer", link("/terms", "Terms"), link("/privacy", "Privacy"), link("/author-terms", "Author terms"), S.info && S.info.support ? h("a", { href: "mailto:" + S.info.support }, "Write to us") : null, h("span", "Autobooks are fan fiction set in the world of the novel Ledger & Lattice.")));
+}
+const title = (t) => { document.title = t ? t + " | The Autobook Library" : "The Autobook Library"; };
+
+// ----- the shelves -----
+async function catalogue() {
+  let since = S.books ? S.books.rev : 0;
+  const all = new Map(S.books ? S.books.list.map((b) => [b.id, b]) : []);
+  for (let i = 0; i < 60; i++) {
+    const r = await api("/books?since=" + since);
+    r.books.forEach((b) => all.set(b.id, b));
+    r.gone.forEach((id) => all.delete(id));
+    since = r.rev;
+    if (!r.more) break;
+  }
+  S.books = { rev: since, list: [...all.values()] };
+}
+const F = { q: "", genre: "", calling: "", sort: "new" };
+const SORTS = { new: ["Newest first", (a, b) => b.listed - a.listed], long: ["Longest first", (a, b) => b.words - a.words], low: ["Lowest price", (a, b) => a.cents - b.cents], title: ["By title", (a, b) => a.title.localeCompare(b.title)] };
+
+function entry(b) {
+  const own = S.me && S.me.owned.includes(b.id), mine = S.me && b.handle === S.me.handle;
+  const a = link("/book/" + b.id, h("span.cov", cover(b)), h("span.what", h("b", b.title), h("small", "by " + b.pen), h("small", b.genre + ", " + many(b.chapters, "chapter")), h("span.say", b.blurb)), h("span.cash", own ? "Yours" : (mine ? "Your own" : money(b.cents))));
+  a.className = "entry";
+  return a;
+}
+function shelfList() {
+  const words = F.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hid = S.me ? S.me.hides : [];
+  return S.books.list.filter((b) => !hid.includes(b.handle) && (!F.genre || b.genre === F.genre) && (!F.calling || b.calling === F.calling || b.second === F.calling)
+    && words.every((w) => (b.title + " " + b.pen + " " + b.char + " " + b.calling + " " + b.second + " " + b.genre + " " + b.blurb).toLowerCase().includes(w))).sort(SORTS[F.sort][1]);
+}
+async function shelves() {
+  title("");
+  await catalogue();
+  const list = h("div.ledger"), count = h("p.meta", { role: "status" }), more = h("div.act");
+  let shown = 40;
+  const draw = () => {
+    const l = shelfList();
+    count.textContent = l.length === S.books.list.length ? many(l.length, "book") : l.length + " of " + many(S.books.list.length, "book");
+    list.replaceChildren(...l.slice(0, shown).map(entry));
+    list.hidden = !l.length;
+    more.replaceChildren(...(l.length > shown ? [h("button", { onclick: () => { shown += 40; draw(); } }, "Show more books")] : []),
+      ...(!l.length && S.books.list.length ? [h("p", "Nothing matches that."), h("button", { onclick: () => { Object.assign(F, { q: "", genre: "", calling: "" }); shelves(); } }, "Show every book")] : []));
+  };
+  const pick = (k, first, vals) => h("select", { "aria-label": first, onchange: (e) => { F[k] = e.target.value; draw(); } }, h("option", { value: "" }, first), vals.map((v) => h("option", { value: v, selected: F[k] === v }, v)));
+  const uniq = (f) => [...new Set(S.books.list.flatMap(f).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  frame("/", h("h1", "Every book here was lived first"), h("p.lead", "Players of Ledger & Lattice wrote these by playing. What the character did is what happens."),
+    S.books.list.length ? [
+      h("div.find", h("input", { type: "search", placeholder: "Title, author, character", "aria-label": "Search the books", value: F.q, oninput: (e) => { F.q = e.target.value; shown = 40; draw(); } }),
+        pick("genre", "Every kind", uniq((b) => [b.genre])), pick("calling", "Every path", uniq((b) => [b.calling, b.second])),
+        h("select", { "aria-label": "Order", onchange: (e) => { F.sort = e.target.value; draw(); } }, Object.entries(SORTS).map(([k, v]) => h("option", { value: k, selected: F.sort === k }, v[0])))), count, list, more]
+      : [h("section", h("h2", "The first shelf is waiting"), h("p", "No book has been listed yet. When a character finishes the story in the game, their player can send the book in from its cover page. It's listed here a week later."))]);
+  if (S.books.list.length) draw();
+}
+
+async function bookView(id) {
+  const r = await api("/book/" + id), b = r.book;
+  title(b.title);
+  const own = r.may_read, S1 = S.info;
+  const bonus = Math.round(b.cents * S1.skim);
+  const buy = h("button.main", { onclick: doing(() => buyNow(b)) }, "Buy for " + money(b.cents));
+  const reading = blink("/read/" + b.id, "main", "Read it");
+  const credit = S.me ? S.me.credit : 0;
+  frame("", h("div.book",
+    h("div.face", cover(b, true)),
+    h("div", h("h1", b.title), h("p.lead", "by " + b.pen), h("p", b.blurb),
+      h("div.act", own ? reading : [h("span.price", money(b.cents)), r.on_sale ? (S1.web ? buy : h("span", "Buying on the website opens soon.")) : null], h("button", { onclick: () => sample(b) }, "Read the first page")),
+      !own && S1.web ? h("p.meta", "You get " + money(bonus) + " back as credit toward your next book." + (credit ? " You have " + money(credit) + " now, and it's used first." : "")) : null,
+      r.mine ? h("p.meta", "This is your own book.") : null,
+      h("p.meta", b.genre + ". " + many(b.chapters, "chapter") + ", about " + (Math.round(b.words / 1000) || 1) + ",000 words. " + (b.reason === "finished" ? "The whole story, to its end." : "The story ends where the character died.")),
+      h("p.meta", b.char + ", " + b.calling + (b.second ? " and " + b.second : "") + (b.voice ? ". Told in a " + b.voice.toLowerCase() + " voice." : ".")))),
+    h("section", h("h2", "Look before you buy"),
+      h("details", h("summary", "The character sheet"), h("div.pre", b.sheet || "It isn't in this book.")),
+      h("details", h("summary", "The chapters"), h("div", b.contents.map((c) => [c.part ? h("p.meta", c.part) : null, h("p", c.title)])))),
+    h("section", h("button.quiet", { onclick: () => { F.q = b.pen; go("/"); } }, "More by " + b.pen),
+      h("button.quiet", { onclick: () => reportBox(b) }, "Report this book"),
+      S.me && !r.mine ? h("button.quiet", { onclick: doing(async () => { await api("/hide", { handle: b.handle }); say("You won't see books by " + b.pen + ". You can undo that on your account page."); go("/"); }) }, "Hide this author's books") : null));
+}
+function box(...kids) {
+  const d = h("dialog", ...kids, h("div.act", h("button", { onclick: () => d.close() }, "Close")));
+  d.addEventListener("close", () => d.remove());
+  document.body.append(d);
+  d.showModal();
+  return d;
+}
+const paras = (t, spare) => {
+  let skip = 0;
+  const out = [];
+  for (const p of String(t).split(/\n\s*\n/)) {
+    if (!p.trim()) continue;
+    if (spare && /^[◆◇]/.test(p)) { skip++; continue; }
+    out.push(p.trim() === "*" ? h("p.rest", "*") : h(/^\[/.test(p) ? "p.sys" : "p", p));
+  }
+  if (skip) out.push(h("p.meta", "(" + many(skip, "part") + " from the novel left out)"));
+  return out;
+};
+const sample = (b) => box(h("h2", b.title), h("div.page", paras(b.sample)), h("p.meta", "That's the first page. The rest is in the book."));
+const reportBox = (b) => {
+  const t = h("textarea", { rows: 4, maxLength: 600, "aria-label": "What's wrong" });
+  const d = box(h("h2", "Report this book"), h("p", "Tell us what's wrong with it: a real person's name, something cruel, something copied. We read every report."), t,
+    h("div.act", h("button.main", { onclick: doing(async () => { await api("/report", { book: b.id, why: t.value }); d.close(); say("Reported. Thank you."); }) }, "Send the report")));
+};
+
+async function buyNow(b) {
+  if (!S.me) {
+    // somebody new gets a library card now, and is shown it when they come back from paying
+    const r = await api("/account/new", {});
+    if (r.card) once.set("card", r.card);
+  }
+  const r = await api("/buy", { book: b.id });
+  if (r.done) return go("/bought/" + r.order);
+  location.href = r.url;
+}
+
+async function bought(id) {
+  title("Thank you");
+  frame("", h("h1", "Checking your payment…"));
+  let r;
+  for (let i = 0; i < 6; i++) {
+    r = await api("/order?id=" + encodeURIComponent(id));
+    if (r.status !== "new") break;
+    await new Promise((ok) => setTimeout(ok, 1500 + i * 700));
+  }
+  const card = once.get("card");
+  const done = r.status === "paid";
+  frame("", h("h1", done ? "It's yours" : (r.status === "pending" ? "Your payment is on its way" : (r.status === "refunded" || r.status === "dup" ? "You owned that already" : "That payment didn't finish"))),
+    h("p", done ? "Read it here, download it, or open it in the game." + (r.bonus ? " You've got " + money(r.bonus) + " in credit for your next book." : "")
+      : (r.status === "pending" ? "Some ways of paying take a day or two. The book appears in My books as soon as it arrives." : (r.status === "refunded" || r.status === "dup" ? "The second payment has been sent back to your card." : "Nothing was charged. You can go back and try again."))),
+    h("div.act", done ? blink("/read/" + r.book, "main", "Read it now") : blink("/book/" + r.book, "main", "Back to the book"), blink("/me", "", "My books")),
+    card ? h("section", h("h2", "Keep your library card"), cardShow(card)) : null);
+}
+const cardShow = (card) => h("div.stack", h("p", "This is how you get your books back on another phone or computer, and how you open them in the game. Nobody can look it up for you, so save it somewhere safe."),
+  h("div.card", h("div", "Library card"), h("div.no", card)),
+  h("div.act", h("button.main", { onclick: doing(async () => { await navigator.clipboard.writeText(card); say("Card copied."); }) }, "Copy the card"),
+    h("button", { onclick: () => file("ledger-library-card.txt", "text/plain", "The Autobook Library\nLibrary card: " + card + "\n" + location.origin + "\n") }, "Save it as a file"),
+    h("button.quiet", { onclick: (e) => { once.set("card", null); e.target.closest("section, .box").remove(); } }, "I've saved it")));
+function file(name, type, data) {
+  const a = h("a", { href: URL.createObjectURL(new Blob([data], { type })), download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+
+// ----- reading -----
+async function read(id) {
+  title("Reading");
+  const b = await api("/book/" + id + "/text");
+  title(b.title);
+  let at = Math.max(0, Math.min(b.chapters.length - 1, Number(keep.get("at:" + id)) || 0));
+  let big = Number(keep.get("big")) || 1, spare = keep.get("spare") === "1";
+  const has = b.chapters.some((c) => /(^|\n)[◆◇] /.test(c.body));
+  const draw = (top) => {
+    const c = b.chapters[at];
+    keep.set("at:" + id, String(at));
+    const jump = h("select", { "aria-label": "Chapter", onchange: (e) => { at = Number(e.target.value); draw(true); } }, b.chapters.map((x, i) => h("option", { value: String(i), selected: i === at }, x.title)));
+    const turn = (d, t) => h("button" + (d > 0 ? ".main" : ""), { onclick: () => { at += d; draw(true); } }, t);
+    const pg = h("article.page", { lang: "en" }, c.part ? h("p.part", c.part) : null, h("h2", c.title), paras(c.body, spare));
+    pg.style.setProperty("--big", String(big));
+    frame("", h("div.stack", h("p.meta", b.title + ", by " + b.pen), jump),
+      h("section", pg, h("div.turn", at > 0 ? turn(-1, "Back") : h("span"), at + 1 < b.chapters.length ? turn(1, "Next chapter") : h("span", "The end"))),
+      h("section", h("h2", "How it reads"), h("div.stack", h("div.act", h("button", { onclick: () => { big = Math.min(1.7, big + .12); keep.set("big", big); draw(); } }, "Larger text"), h("button", { onclick: () => { big = Math.max(.84, big - .12); keep.set("big", big); draw(); } }, "Smaller text")),
+        has ? h("label.tick", h("input", { type: "checkbox", checked: spare, onchange: (e) => { spare = e.target.checked; keep.set("spare", spare ? "1" : "0"); draw(); } }), "I haven't read the novel. Leave out the parts that come from it.") : null,
+        h("div.act", h("button", { onclick: () => file(slug(b.title) + ".epub", "application/epub+zip", epub(b, spare)) }, "Download for an e-reader"), h("button", { onclick: () => file(slug(b.title) + ".txt", "text/plain", plain(b, spare)) }, "Download as text")))));
+    if (top) { scrollTo(0, 0); $("main").focus({ preventScroll: true }); }
+  };
+  draw();
+}
+const slug = (s) => (s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "book").slice(0, 60);
+const sift = (t, spare) => spare ? t.split(/\n\n/).filter((p) => !/^[◆◇]/.test(p)).join("\n\n") : t;
+const plain = (b, spare) => b.title + "\nby " + b.pen + "\n\n" + b.chapters.map((c) => (c.part ? c.part + "\n\n" : "") + c.title + "\n\n" + sift(c.body, spare)).join("\n\n\n") + "\n";
+
+// An e-book is a zip of small pages. This writes one without packing it, which every reader accepts.
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function zip(files) {
+  const enc = new TextEncoder(), parts = [], dir = [];
+  let at = 0;
+  for (const [name, body] of files) {
+    const n = enc.encode(name), d = enc.encode(body);
+    let c = 0xFFFFFFFF;
+    for (const x of d) c = CRC[(c ^ x) & 255] ^ (c >>> 8);
+    c = (c ^ 0xFFFFFFFF) >>> 0;
+    const head = (sig, extra) => { const v = new DataView(new ArrayBuffer(sig === 0x02014b50 ? 46 : 30)); let p = 0; const u4 = (x) => { v.setUint32(p, x, true); p += 4; }, u2 = (x) => { v.setUint16(p, x, true); p += 2; };
+      u4(sig); if (extra) u2(20); u2(20); u2(0x0800); u2(0); u2(0); u2(0x5C21); u4(c); u4(d.length); u4(d.length); u2(n.length); u2(0); if (extra) { u2(0); u2(0); u2(0); u4(0); u4(at); } return new Uint8Array(v.buffer); };
+    dir.push(head(0x02014b50, true), n);
+    const l = head(0x04034b50, false);
+    parts.push(l, n, d);
+    at += l.length + n.length + d.length;
+  }
+  const size = dir.reduce((x, y) => x + y.length, 0), v = new DataView(new ArrayBuffer(22));
+  v.setUint32(0, 0x06054b50, true); v.setUint16(8, files.length, true); v.setUint16(10, files.length, true); v.setUint32(12, size, true); v.setUint32(16, at, true);
+  const all = [...parts, ...dir, new Uint8Array(v.buffer)], out = new Uint8Array(all.reduce((x, y) => x + y.length, 0));
+  let p = 0;
+  for (const x of all) { out.set(x, p); p += x.length; }
+  return out;
+}
+function epub(b, spare) {
+  const x = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const doc = (t, body) => '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="en" xml:lang="en"><head><title>' + x(t) + '</title><style>p{margin:0 0 .8em;line-height:1.5}h1,h2{text-align:left}</style></head><body>' + body + "</body></html>";
+  const ps = (t) => sift(t, spare).split(/\n\s*\n/).filter((p) => p.trim()).map((p) => "<p>" + x(p).replace(/\n/g, "<br/>") + "</p>").join("\n");
+  const ch = b.chapters.map((c, i) => ["c" + (i + 1), c]);
+  return zip([["mimetype", "application/epub+zip"],
+    ["META-INF/container.xml", '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'],
+    ["book.opf", '<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id" xml:lang="en"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">autobook:' + x(b.id) + "</dc:identifier><dc:title>" + x(b.title) + "</dc:title><dc:creator>" + x(b.pen) + '</dc:creator><dc:language>en</dc:language><meta property="dcterms:modified">' + new Date().toISOString().slice(0, 19) + 'Z</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>' + ch.map(([k]) => '<item id="' + k + '" href="' + k + '.xhtml" media-type="application/xhtml+xml"/>').join("") + '</manifest><spine><itemref idref="cover"/>' + ch.map(([k]) => '<itemref idref="' + k + '"/>').join("") + "</spine></package>"],
+    ["nav.xhtml", doc("Contents", '<nav epub:type="toc"><h1>Contents</h1><ol>' + ch.map(([k, c]) => '<li><a href="' + k + '.xhtml">' + x(c.title) + "</a></li>").join("") + "</ol></nav>")],
+    ["cover.xhtml", doc(b.title, "<h1>" + x(b.title) + "</h1><p>by " + x(b.pen) + "</p><p>Fan fiction set in the world of Ledger &amp; Lattice.</p>")],
+    ...ch.map(([k, c]) => [k + ".xhtml", doc(c.title, (c.part ? "<p>" + x(c.part) + "</p>" : "") + "<h2>" + x(c.title) + "</h2>" + ps(c.body))])]);
+}
+
+// ----- signing in, and My books -----
+function cardBox() {
+  const no = h("input", { placeholder: "LL-XXXXX-XXXXX-XXXXX-XXXXX", "aria-label": "Library card", autocomplete: "off", autocapitalize: "characters", spellcheck: false });
+  const d = box(h("h2", "Sign in"), signForms(no, () => { d.close(); show(); }));
+}
+function signForms(no, after) {
+  const mail = h("input", { type: "email", autocomplete: "email", "aria-label": "Email address" }), code = h("input", { inputMode: "numeric", maxLength: 6, "aria-label": "Six-digit code", autocomplete: "one-time-code" });
+  const got = async (r) => { if (r.card) once.set("card", r.card); after(); };
+  const step2 = h("div.stack", { hidden: true }, h("p", "Type the six digits we sent you."), code, h("button.main", { onclick: doing(async () => got(await api("/email/finish", { email: mail.value, code: code.value }))) }, "Sign in"));
+  return h("div.stack", h("p", "Use the card from the game or from your first purchase. In the game it's under Autobook library, then Your card."), h("label", "Library card", no), h("button.main", { onclick: doing(async () => got(await api("/account/signin", { card: no.value }))) }, "Sign in with the card"),
+    S.info.mail ? [h("hr"), h("label", "Or your email address", mail), h("button", { onclick: doing(async () => { await api("/email/start", { email: mail.value }); step2.hidden = false; code.focus(); }) }, "Send me a code"), step2] : null);
+}
+async function mePage() {
+  title("My books");
+  if (!S.me) {
+    const no = h("input", { placeholder: "LL-XXXXX-XXXXX-XXXXX-XXXXX", autocomplete: "off", autocapitalize: "characters", spellcheck: false });
+    return frame("/me", h("h1", "Sign in"), h("section", signForms(no, () => go("/me"))), h("section", h("h2", "New here?"), h("p", "You get a library card with your first book. There's nothing to fill in.")));
+  }
+  await catalogue();
+  const m = S.me, card = once.get("card"), known = new Map(S.books.list.map((b) => [b.id, b]));
+  const rows = [];
+  for (const id of m.owned) { let b = known.get(id); if (!b) { try { b = (await api("/book/" + id)).book; } catch (e) { b = null; } } if (b) rows.push(b); }
+  const mail = h("input", { type: "email", autocomplete: "email" }), code = h("input", { inputMode: "numeric", maxLength: 6 }), step = h("div.stack", { hidden: true }, h("label", "The six digits we sent", code), h("button.main", { onclick: doing(async () => { await api("/email/finish", { email: mail.value, code: code.value }); say("Your email is linked."); mePage(); }) }, "Link it"));
+  const other = h("input", { placeholder: "LL-…", autocomplete: "off" });
+  frame("/me", h("h1", "My books"), card ? h("div.box", cardShow(card)) : null,
+    rows.length ? h("div.ledger", rows.map((b) => { const a = link("/read/" + b.id, h("span.cov", cover(b)), h("span.what", h("b", b.title), h("small", "by " + b.pen)), h("span.cash", "Read")); a.className = "entry"; return a; })) : h("p", "You haven't bought a book yet. ", link("/", "Look along the shelves"), "."),
+    h("section", h("h2", "Your credit"), h("p", h("span.price", money(m.credit))), h("p.meta", "You get " + Math.round(S.info.skim * 100) + "% of what you pay back as credit, and it comes off your next book by itself. Credit is spent here on the website.")),
+    h("section", h("h2", "Your card and account"),
+      h("details", h("summary", "Get a new library card"), h("div.stack", h("p", "If you've lost your card or somebody else has seen it. The old one stops working at once, and other phones and computers are signed out."), h("button", { onclick: doing(async () => { once.set("card", (await api("/account/card", {})).card); mePage(); scrollTo(0, 0); }) }, "Make a new card"))),
+      S.info.mail ? h("details", h("summary", m.email ? "Your email: " + m.email : "Link an email address"), h("div.stack", h("p", "Then you can sign in without the card."), h("label", "Email address", mail), h("button", { onclick: doing(async () => { await api("/email/start", { email: mail.value }); step.hidden = false; }) }, "Send me a code"), step)) : null,
+      h("details", h("summary", "Join another card to this one"), h("div.stack", h("p", "If you have two cards, everything on this one moves to the other, and that one is yours from then on."), h("label", "The other card", other), h("button", { onclick: doing(async () => { await api("/account/join", { card: other.value }); say("The two cards are one now."); mePage(); }) }, "Join them"))),
+      m.hides.length ? h("details", h("summary", "Authors you've hidden"), h("div.stack", m.hides.map((x) => h("button", { onclick: doing(async () => { await api("/hide", { handle: x, off: true }); mePage(); }) }, "Show " + ((S.books.list.find((b) => b.handle === x) || {}).pen || "this author") + " again")))) : null,
+      h("details", h("summary", "Delete your account"), h("div.stack", h("p", "Your books, your credit and your library card go for good. Books you wrote leave the shelves; people who bought them keep their copy without your name on it."), h("button", { onclick: doing(async () => { if (!confirm("Delete your account? This can't be undone.")) return; try { await api("/account/delete", {}); } catch (e) { if (e.code !== "owed" || !confirm(e.message + " Give it up and delete the account?")) throw e; await api("/account/delete", { forfeit: true }); } S.me = null; go("/"); say("Your account is deleted."); }) }, "Delete my account"))),
+      h("div.act", h("button", { onclick: doing(async () => { if (!confirm("Sign out? You'll need your library card to get back in.")) return; await api("/account/signout", {}); S.me = null; go("/"); }) }, "Sign out"))));
+}
+
+// ----- the author's side -----
+const LANDS = "US AU AT BE BG CA HR CY CZ DK EE FI FR DE GR HK HU IS IN IE IT JP LV LT LU MT MX NL NZ NO PH PL PT RO SG SK SI ZA KR ES SE CH TH GB".split(" ");
+const landName = (c) => { try { return new Intl.DisplayNames(undefined, { type: "region" }).of(c); } catch (e) { return c; } };
+const STAT = { window: "Listed on ", listed: "On the shelves", declined: "Not listed", withdrawn: "Taken off sale", removed: "Removed" };
+function share() {
+  const w = S.info.ten.web, p = S.info.ten.play;
+  const row = (t, a, b) => h("tr", h("th", t), h("td", a ? money(a) : "–"), h("td", b ? money(b) : "–"));
+  return h("div.wide", h("table.sums", h("caption.meta", "What happens to a $10.00 sale"), h("tbody",
+    h("tr", h("th", ""), h("td", "Here"), h("td", "In the game")),
+    row("Back to the reader as credit", w.bonus, 0), row("Kept by Google Play", 0, p.google), row("The card company's fee, about", w.fee, 0),
+    row("The library's 30% of the rest", w.house - w.fee, p.house),
+    (() => { const t = row("Your 70% of the rest", w.author, p.author); t.className = "total"; return t; })())));
+}
+async function author() {
+  title("Authors");
+  if (!S.me) return frame("/author", h("h1", "Play a story, sell the book"), h("p.lead", "The game writes your character's book as you play. When the story ends, you can send it here."),
+    h("section", h("h2", "How it works"), h("p", "Finish the story in the game, or die trying. Open the book, and tap Send it to the autobook library. We look at every book, and it goes on the shelves a week after you send it. Nothing is ever sent unless you do that yourself."), h("p", "The game sets the price, from how hard your character was to play and how far the story got.")),
+    h("section", h("h2", "What you earn"), share()), h("section", h("h2", "Already sent one in?"), h("p", "Sign in with the library card from the game to see your sales and set up getting paid."), h("div.act", h("button.main", { onclick: cardBox }, "Sign in"))));
+  const r = await api("/author?check=1"), mo = r.money, st = r.stripe;
+  const email = h("input", { type: "email", autocomplete: "email", value: S.me.email || "" }), land = h("select", LANDS.map((c) => h("option", { value: c, selected: c === (st.country || "US") }, landName(c))));
+  const setUp = (b) => doing(async () => { location.href = (await api("/author/stripe", b())).url; });
+  const pay = !st.open ? h("p", "Payouts open when the shop does. What you earn is kept for you until then.")
+    : st.ready ? h("div.stack", h("p.good", "Stripe is set up. Payouts go to your bank."),
+        h("label.tick", h("input", { type: "checkbox", checked: r.auto_pay, onchange: async (e) => { try { await api("/me", { auto_pay: e.target.checked }); author(); } catch (x) { say(x.message); } } }), "Pay me on the first of every month, from " + money(r.min)),
+        h("p", r.auto_pay ? "It's sent by itself on the first, whenever there's " + money(r.min) + " or more. You can tap Pay me now in between as well." : "Tap Pay me now on any day, from " + money(r.min) + ". So that you don't forget a larger sum, " + money(r.auto_min) + " or more is sent by itself on the first of the month, unless you've asked in the 30 days before."),
+        h("p", "Stripe charges about $2.00 in any month that you're paid, and a little each time. We each pay half. " + (mo.free >= r.min ? money(r.now.cents) + " is ready: " + money(r.now.cut) + " is your half, and " + money(r.now.net) + " reaches your bank." : (r.now.full < 200 ? "You've been paid this month already, so another " + money(r.min) + " before it ends would only cost you " : "On " + money(r.min) + " your half is ") + money(r.now.cut) + ".")),
+        h("p.meta", "Letting it build up costs you less."),
+        h("div.act", h("button.main", { disabled: mo.free < r.min, onclick: doing(async () => { const p = await api("/author/payout", {}); say(money(p.sent) + " is on its way to your bank."); author(); }) }, "Pay me now"), h("button", { onclick: doing(async () => { location.href = (await api("/author/dashboard", {})).url; }) }, "Bank and tax details at Stripe")))
+    : st.has ? h("div.stack", h("p", "Stripe still needs something from you before it can pay you."), h("button.main", { onclick: setUp(() => ({})) }, "Carry on at Stripe"), h("details", h("summary", "I chose the wrong country"), h("div.stack", h("label", "Where you live", land), h("label", "Email address", email), h("button", { onclick: setUp(() => ({ country: land.value, email: email.value })) }, "Start again"))))
+    : h("div.stack", h("p", "Stripe pays authors for us. It asks for your name, date of birth and bank details on its own page. We never see them."), h("label", "Where you live", land), h("label", "Email address", email), h("button.main", { onclick: setUp(() => ({ country: land.value, email: email.value })) }, "Set up getting paid"), h("p.meta", "You have to be 18, or have a parent or guardian set it up."));
+  frame("/author", h("h1", "Your sales"), r.test ? h("p.meta", "Rehearsal figures.") : null,
+    h("div.wide", h("table.sums", h("tbody", h("tr", h("th", "Ready to be paid"), h("td", money(mo.free))), h("tr", h("th", "Not ready yet", h("span.meta", "A sale is yours to take " + S.info.hold_days + " days after it's made here, or " + S.info.hold_play_days + " days after it's made in the game, when Google has paid us." + (mo.next ? " The next is on " + day(mo.next) + "." : ""))), h("td", money(mo.held))), h("tr", h("th", "Paid to you so far"), h("td", money(mo.paid)))))),
+    mo.free < 0 ? h("p.meta", "A sale was refunded after you'd been paid for it. It comes out of what you earn next.") : null,
+    h("section", h("h2", "Getting paid"), pay),
+    h("section", h("h2", "Your books"), r.books.length ? r.books.map((b) => h("div.box.stack", h("h3", link("/book/" + b.id, b.title)),
+        h("p.meta", (b.status === "window" ? (b.ok ? "Approved. " : "We're reading it. ") + STAT.window + day(b.opens) : STAT[b.status]) + ". " + money(b.cents) + ", with about " + money(b.each) + " yours from a sale here and " + money(b.each_play) + " in the game."), b.note ? h("p.bad", b.note) : null,
+        h("p", many(b.web, "sale") + " here, " + b.play + " in the game. You've earned " + money(b.earned) + "."),
+        ["window", "listed"].includes(b.status) ? h("button.quiet", { onclick: doing(async () => { if (!confirm("Take " + b.title + " off sale? Anyone who bought it keeps it.")) return; await api("/withdraw", { book: b.id }); author(); }) }, "Take it off sale") : null,
+        b.status === "withdrawn" && b.listed ? h("button.quiet", { onclick: doing(async () => { await api("/withdraw", { book: b.id, back: true }); author(); }) }, "Put it back on sale") : null)) : h("p", "None yet. Send one in from its cover page in the game.")),
+    r.payouts.length ? h("section", h("h2", "Payouts"), h("div.wide", h("table.sums", h("tbody", r.payouts.map((p) => h("tr", h("th", day(p.at), h("span.meta", { sent: "Sent", sending: "On its way to Stripe", failed: "Didn't go through; the money's back in your balance" }[p.status])), h("td", money(p.cents)))))))) : null,
+    h("section", h("h2", "How a sale is shared"), share()));
+}
+function setupDone() {
+  title("Getting paid");
+  const q = new URLSearchParams(location.search), again = q.has("again");
+  if (q.has("from")) return $("app").replaceChildren(h("main", h("h1", again ? "That link has run out" : "Thank you"), h("p", again ? "Go back to the game and tap Set up getting paid again for a fresh one." : "You can close this page and go back to the game. It checks with Stripe and tells you if anything's missing.")));
+  return again ? frame("/author", h("h1", "That link has run out"), h("p", "Stripe's links only work once."), blink("/author", "main", "Get a fresh one")) : author();
+}
+
+// ----- the library's own desk -----
+async function desk() {
+  title("The desk");
+  let d;
+  try { d = await api("/admin/desk"); } catch (e) {
+    if (e.http !== 401) throw e;
+    const k = h("input", { type: "password", autocomplete: "current-password" });
+    return frame("", h("h1", "The desk"), h("div.stack", h("label", "The library's key (ADMIN_KEY)", k), h("button.main", { onclick: doing(async () => { await api("/admin/signin", { key: k.value }); desk(); }) }, "Open the desk")));
+  }
+  deskDraw(d);
+}
+function deskDraw(d) {
+  const act = (path, b, ask) => doing(async () => { if (ask && !confirm(ask)) return; const r = await api("/admin/" + path, typeof b === "function" ? b() : b); deskDraw(r.desk || r); });
+  const why = (id, a, q) => doing(async () => { const note = prompt(q); if (note) deskDraw(await api("/admin/book", { id, act: a, note })); });
+  const s = d.setup, m = d.money, on = (ok, a, b) => h("p." + (ok ? "good" : "miss"), ok ? a : b);
+  const row = (a, b, sub) => h("tr", h("th", a, sub ? h("span.meta", sub) : null), h("td", b));
+  frame("", h("h1", "The desk"),
+    h("section", h("h2", "Books waiting (" + d.waiting.length + ")"), d.waiting.length ? d.waiting.map((b) => h("div.box.stack", h("h3", b.title), h("p.meta", "by " + b.pen + ". " + b.char + ", " + b.calling + ". " + b.genre + ", " + b.words.toLocaleString() + " words, " + money(b.cents) + ". From game " + b.ed + (b.as_sealed ? ", just as it was sealed." : ", re-made since it was sealed.")), h("p", b.ok ? "Approved. Goes on the shelves on " + day(b.opens) + "." : "Its week is over on " + day(b.opens) + ". It isn't listed until you approve it."),
+      h("div.act", blink("/read/" + b.id, "", "Read it"), b.ok ? null : h("button.main", { onclick: act("book", { id: b.id, act: "approve" }) }, "Approve"), h("button", { onclick: why(b.id, "decline", "Why isn't it being listed? The author sees this.") }, "Don't list it")))) : h("p", "Nothing waiting.")),
+    h("section", h("h2", "Reports (" + d.reports.length + ")"), d.reports.length ? d.reports.map((r) => h("div.box.stack", h("h3", r.title), h("p", r.why), h("div.act", blink("/read/" + r.book, "", "Read it"), h("button", { onclick: act("report", { id: r.id }) }, "It's fine"), h("button", { onclick: why(r.book, "remove", "Why is it being removed? The author sees this.") }, "Remove the book"), r.handle ? h("button", { onclick: act("account", { handle: r.handle, blocked: true }, "Close this author's account and take down all their books?") }, "Close the account") : null))) : h("p", "None.")),
+    h("section", h("h2", "Money" + (s.test ? " (rehearsal)" : "")), h("div.wide", h("table.sums", h("tbody", row("The house's share so far", money(m.house), "After its part of the card fees"), row("Kept by Google Play", money(m.google)), row("Owed to authors", money(m.owed)), row("Readers' credit", money(m.credit), money(m.pool) + " is set aside for it"), row("Paid to authors", money(m.paid)),
+      m.balance === null ? null : [row("In Stripe now", money(m.balance)), row("Has to stay in Stripe", money(m.keep), "Authors' shares, readers' credit, and Stripe's bill for this month's payouts"), m.add > 0 ? row("Add to Stripe before the next payouts", money(m.add), "Google's money reaches your bank, not Stripe, so it has to be moved across: Stripe Dashboard, Balances, Add to balance") : row("Yours to take out", money(m.take))]))),
+      h("div.act", h("a.btn", { href: "/api/admin/sales" }, "Download the sales"), s.test ? h("button", { onclick: act("cleartest", {}, "Clear every rehearsal sale and payout?") }, "Clear the rehearsal") : null)),
+    h("section", h("h2", "What's set up"), h("div.box", on(s.stripe, s.test ? "Stripe, in test mode" : "Stripe, live", "Stripe: add STRIPE_SECRET_KEY"), on(s.webhook, "Stripe's messages", "Stripe's messages: add STRIPE_WEBHOOK_SECRET"), on(s.play, "Google Play (" + s.pkg + ")", "Google Play: add PLAY_SERVICE_ACCOUNT"), on(s.prices === 36, "All 36 Google Play prices", s.prices + " of 36 Google Play prices made"), on(s.mail, "Email sign-in", "Email sign-in (optional): add MAIL_KEY and MAIL_FROM"), on(!!s.support, "A support address", "A support address: add SUPPORT_EMAIL"),
+      s.play && s.prices < 36 ? h("button", { onclick: doing(async (e) => { const b = e.currentTarget; let r; do { r = await api("/admin/prices", {}); b.textContent = r.done + " of " + r.of + " made…"; } while (r.done < r.of); desk(); }) }, "Make the Google Play prices") : null,
+      h("p.meta", d.swept ? "Last nightly check: " + new Date(d.swept).toLocaleString() : "The nightly check hasn't run yet."), h("button.quiet", { onclick: doing(async () => { const r = await api("/admin/sweep", {}); deskDraw(r.desk); box(h("h2", "The nightly check"), r.log.length ? r.log.map((x) => h("p", x)) : h("p", "Nothing needed doing.")); }) }, "Run it now"))),
+    h("section", h("h2", "Orders"), sums(d.orders.map((o) => h("tr",
+      h("th", o.title, h("span.meta", (o.shop === "play" ? "Game" : "Website") + ", " + o.status + (o.paid ? ", " + day(o.paid) : "") + (o.credit ? ", " + money(o.credit) + " credit" : "")),
+        o.note ? h("span.bad", o.note) : null,
+        o.status === "paid" && o.shop === "web" ? h("button.quiet", { onclick: act("refund", { order: o.id }, "Refund " + money(o.cents - o.credit) + " and take the book back?") }, "Refund") : null),
+      h("td", money(o.cents)))))),
+    h("section", h("h2", "Payouts"), sums(d.payouts.map((p) => h("tr", h("th", p.pen || "A former author", h("span.meta", p.status + ", " + day(p.at)), p.why ? h("span.bad", p.why) : null), h("td", money(p.cents)))))),
+    h("section", h("h2", "On the shelves"), sums(d.shelves.map((b) => h("tr",
+      h("th", link("/book/" + b.id, b.title), h("span.meta", "by " + b.pen + ", " + money(b.cents) + (b.status === "removed" ? ", removed: " + b.note : "")),
+        b.status === "listed" ? h("button.quiet", { onclick: why(b.id, "remove", "Why is it being removed? The author sees this.") }, "Remove") : h("button.quiet", { onclick: act("book", { id: b.id, act: "restore" }) }, "Put it back")),
+      h("td", many(b.sold, "sale")))))));
+}
+const sums = (rows) => rows.length ? h("div.wide", h("table.sums", h("tbody", rows))) : h("p", "None yet.");
+
+// ----- the small print (drafts, for a lawyer to read) -----
+const DRAFT = "A draft in plain language, to be read by a lawyer before the library opens.";
+const PRINT = {
+  "/terms": ["Terms", [["What you're buying", "A digital copy of one autobook, to read here, in the game, and as a download for yourself. You can't sell it on or publish it."], ["Refunds", "Write to us within 14 days if a book is broken, or isn't what its page said it was, and we'll give you your money back. Books bought in the game are refunded through Google Play."], ["Credit", "Credit comes from buying books on this website, and is spent on books on this website. It can't be turned into cash, moved to somebody else or bought. It doesn't run out. If a purchase is refunded, its credit goes back too."], ["Your library card", "Whoever has your card has your books. If somebody else has seen it, get a new one on the My books page."], ["What isn't allowed", "Copying books in bulk, trying to break the library, or using somebody else's payment card. We can close an account that does."], ["Autobooks", "Each is written by the game from one player's choices. They're fan fiction, and nothing in them changes the novel. They aren't advice of any kind."]]],
+  "/privacy": ["Privacy", [["What we keep", "A library card number (scrambled, so that we can't read it), the books you own, your credit, and what you paid for. If you link an email address, that too. If you send in a book, the book and the author name you chose."], ["What we don't", "No advertising, no trackers, no analytics. One cookie keeps you signed in."], ["Paying", "Stripe takes card payments on this website and Google Play takes them in the game. We never see your card number. Authors give their bank and identity details to Stripe, not to us."], ["Being fair to everyone", "For a day at a time we count tries from each internet address, scrambled, to stop people guessing at library cards."], ["Leaving", "Delete your account on the My books page. Sales records stay, because the law asks us to keep them, with no name on them."], ["Children", "The library isn't meant for children under 13. Authors have to be 18 to be paid, or have a parent or guardian set it up."]]],
+  "/author-terms": ["Author terms", [["What you're agreeing to", "You're letting us list and sell your autobook on this website and in the game, for as long as you leave it on sale. You can take it off sale whenever you like. People who bought it keep it."], ["Whose it is", "The world, the characters and the game's own words belong to the author of Ledger & Lattice. Your character and the story that your choices made are yours to sell here. You can share it for free anywhere; selling it anywhere else needs our permission."], ["The price", "The game works it out from how hard your character was and how much of the story you reached. It's then taken to the nearest 50 cents, and is never under $1.00."], ["Your share", "Costs come off the top, so that you and we share them. In the game that's Google Play's 15%. On the website it's 10%, which goes to the reader as credit, and the card company's fee. You get 70% of what's left."], ["When you're paid", "A sale is yours to take 14 days after it's made here, or 45 days after it's made in the game. You can ask for it on any day, once there's $10.00. So that nobody forgets a larger sum, $100.00 or more is sent by itself on the first of the month, unless you've asked for a payout in the 30 days before. If you'd like it every month from $10.00, switch monthly payouts on. Stripe charges for sending it: $2.00 in any month that you're paid, and 25 cents and 0.25% each time. You pay half of that and we pay half. If a sale is refunded, your share of it comes back out."], ["Tax", "What you earn is yours to declare. Stripe may ask for your tax details, and sends you any forms the law asks for."], ["What we won't list", "Real people's names or private details, hatred, anything sexual about children, or anything copied from somebody else's work. We read every book before it's listed, and we can take one down later."], ["Age", "You have to be 18, or have a parent or guardian agree to this and set up the payments."]]],
+};
+function print(p) { title(PRINT[p][0]); frame("", h("h1", PRINT[p][0]), h("p.meta", DRAFT), PRINT[p][1].map(([a, b]) => h("section", h("h2", a), h("p", b)))); }
+
+// ----- which page -----
+let turnNo = 0;
+async function show() {
+  const me = ++turnNo, p = location.pathname.replace(/\/+$/, "") || "/";
+  try {
+    if (!S.info) { const [i] = await Promise.all([api("/info"), api("/me")]); S.info = i; }
+    if (me !== turnNo) return;
+    let m;
+    if (p === "/") await shelves();
+    else if ((m = p.match(/^\/book\/([a-z0-9_]+)$/))) await bookView(m[1]);
+    else if ((m = p.match(/^\/read\/([a-z0-9_]+)$/))) await read(m[1]);
+    else if ((m = p.match(/^\/bought\/([a-z0-9_]+)$/))) await bought(m[1]);
+    else if (p === "/me") await mePage();
+    else if (p === "/author") await author();
+    else if (p === "/paid-setup") await setupDone();
+    else if (p === "/desk") await desk();
+    else if (PRINT[p]) print(p);
+    else frame("", h("h1", "There's no page here"), h("p", link("/", "Go to the shelves"), "."));
+  } catch (e) {
+    if (!S.info) S.info = { skim: .10, author: .7, web: false, mail: false, test: false, hold_days: 14, hold_play_days: 45 };
+    frame("", h("h1", e.http === 404 ? "That isn't here" : "That didn't open"), h("p", e.message), h("div.act", e.code === "signin" ? h("button.main", { onclick: cardBox }, "Sign in") : h("button.main", { onclick: () => show() }, "Try again"), blink("/", "", "To the shelves")));
+  }
+  if (p !== "/read") scrollTo(0, 0);
+}
+addEventListener("popstate", show);
+show();
+</script>
+</body>
+</html>
